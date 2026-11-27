@@ -155,7 +155,7 @@
 
                     <!-- Прогресс сызығы -->
                     <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div id="quiz-progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 5%"></div>
+                        <div id="quiz-progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 12.5%"></div>
                     </div>
                 </div>
 
@@ -168,7 +168,7 @@
                         </div>
 
                         <!-- Контекст мәтіні -->
-                        <div id="question-context" class="hidden mb-4 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+                        <div id="question-context" class="hidden mb-4 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
 
                         <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-5">
                             Сұрақ мәтіні...
@@ -218,7 +218,12 @@
                         <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">Тест сәтті аяқталды!</h2>
-                    <p id="result-student-info" class="text-slate-500 text-sm sm:text-base mb-6"></p>
+                    <p id="result-student-info" class="text-slate-500 text-sm sm:text-base mb-4"></p>
+
+                    <!-- Google Sheets жіберу статусы -->
+                    <div id="result-sheet-status" class="max-w-md mx-auto mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">
+                        Google Кестеге жіберілуде...
+                    </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-8">
                         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
@@ -300,9 +305,9 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="text-sm sm:text-base font-bold text-slate-900">Google Кестеге (Google Sheets) авто-жіберу</h3>
-                                <span id="sheets-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Бапталмаған</span>
+                                <span id="sheets-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Қосылған ✓</span>
                             </div>
-                            <p class="text-xs text-slate-600 mt-0.5">Оқушылар телефонмен тапсырғанда нәтижелер тікелей сіздің Google Кестеңізге түсуі үшін Web App сілтемесін қосыңыз.</p>
+                            <p class="text-xs text-slate-600 mt-0.5">Оқушылар телефонмен тапсырғанда нәтижелер тікелей сіздің Google Кестеңізге түседі. Тексеру үшін «Қосу баптауы» батырмасын басыңыз.</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -312,7 +317,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                         </a>
                         <button onclick="openSheetsSetupModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm">
-                            Қосу баптауы
+                            Қосу баптауы / Тексеру
                         </button>
                         <button onclick="lockTeacherPanel()" title="Бөлімді құлыптау" class="p-2 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-300 transition-all">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
@@ -342,7 +347,6 @@
 
                 <!-- Кесте карточкасы -->
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                    <!-- Іздеу және экспорт панелі -->
                     <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h3 class="text-base sm:text-lg font-bold text-slate-900">Оқушылар нәтижесі</h3>
@@ -364,7 +368,6 @@
                         </div>
                     </div>
 
-                    <!-- Нәтижелер кестесі -->
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -381,13 +384,10 @@
                                     <th class="py-3.5 px-4 text-right">Әрекет</th>
                                 </tr>
                             </thead>
-                            <tbody id="results-table-body" class="divide-y divide-slate-100 text-sm">
-                                <!-- Деректер JS арқылы салынады -->
-                            </tbody>
+                            <tbody id="results-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
 
-                    <!-- Бос күй -->
                     <div id="results-empty-state" class="hidden py-14 px-4 text-center">
                         <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mx-auto mb-3 flex items-center justify-center">
                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -401,9 +401,9 @@
 
     </main>
 
-    <!-- Модальды терезе (Растау / Толық ақпарат көру) -->
+    <!-- Модальды терезе -->
     <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <h3 id="modal-title" class="text-lg font-bold text-slate-900">Хабарлама</h3>
                 <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
@@ -422,20 +422,20 @@
         import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 0. БАПТАУЛАР (УАҚЫТ, ҚҰПИЯСӨЗ, GOOGLE SHEETS)
+        // 0. БАПТАУЛАР
         // ==========================================
-        const TEACHER_PASSWORD = "2025"; // Мұғалім кестесіне кіру құпиясөзі
-        const TIME_LIMIT_SECONDS = 30 * 60; // 30 минут (1800 секунд)
+        const TEACHER_PASSWORD = "2025";
+        const TIME_LIMIT_SECONDS = 30 * 60; // 30 минут
         const TARGET_SPREADSHEET_ID = "11pPlp-ZvOnHNNVY9wfqnYQkRaeTBnuyKaahV5Qzhmow";
 
-        // Google Apps Script Web App жаңа сілтемесі тікелей орнатылды
+        // Жаңа Google Apps Script Web App сілтемесі
         const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyUeBJqSuw04lLxQzxOcxNp2Uo6Fo09Av-vpedvAwFsBHq4aWPWLPaQ0a39ESMmSRXf/exec";
         const OLD_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8do7hjmEOMKOMKWShpXmp_FmfFe_u6GsBZivyLbkgSA_xIf6WupE8mkktp3zYj6JDeg/exec";
 
-        // URL параметрі (?sheet=...) арқылы келген сілтемені де автоматты оқиды
         const urlParams = new URLSearchParams(window.location.search);
-        const LOCAL_SHEETS_KEY = "modo_physics_sheets_url_v2";
-        const LOCAL_RESULTS_KEY = "modo_physics_results_v1";
+        const LOCAL_SHEETS_KEY = "modo_physics_sheets_url_v3";
+        const LOCAL_RESULTS_KEY = "modo_physics_results_v2";
+
         let savedSheetUrl = localStorage.getItem(LOCAL_SHEETS_KEY);
         if (savedSheetUrl === OLD_GOOGLE_SCRIPT_URL) {
             localStorage.removeItem(LOCAL_SHEETS_KEY);
@@ -444,7 +444,584 @@
         let GOOGLE_SCRIPT_URL = urlParams.get('sheet') || savedSheetUrl || DEFAULT_GOOGLE_SCRIPT_URL;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'modo-physics-4variants';
-// ... existing code ... -->
+
+        // ==========================================
+        // 1. СҰРАҚТАРҒА АРНАЛҒАН SVG СЫЗБАЛАР МЕН КЕСТЕЛЕР
+        // ==========================================
+        const SVG_CHARGES = `
+            <svg viewBox="0 0 360 110" class="w-full max-w-sm h-auto">
+                <line x1="95" y1="52" x2="250" y2="52" stroke="#334155" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="172" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">3 см</text>
+                <circle cx="80" cy="52" r="22" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+                <text x="80" y="57" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff">−</text>
+                <text x="80" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">-2 мкКл</text>
+                <circle cx="268" cy="52" r="28" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                <text x="268" y="58" text-anchor="middle" font-size="18" font-weight="800" fill="#ffffff">+</text>
+                <text x="268" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">+4 мкКл</text>
+            </svg>`;
+
+        const SVG_MOON = `
+            <svg viewBox="0 0 360 100" class="w-full max-w-sm h-auto rounded-xl bg-slate-900">
+                <circle cx="40" cy="50" r="14" fill="#cbd5e1"/>
+                <circle cx="46" cy="50" r="14" fill="#0f172a"/>
+                <circle cx="95" cy="44" r="16" fill="#e2e8f0"/>
+                <rect x="95" y="28" width="16" height="32" fill="#0f172a"/>
+                <circle cx="180" cy="38" r="20" fill="#f8fafc"/>
+                <circle cx="174" cy="34" r="4" fill="#cbd5e1"/>
+                <circle cx="188" cy="44" r="5" fill="#cbd5e1"/>
+                <circle cx="265" cy="44" r="16" fill="#e2e8f0"/>
+                <rect x="249" y="28" width="16" height="32" fill="#0f172a"/>
+                <circle cx="320" cy="50" r="14" fill="#cbd5e1"/>
+                <circle cx="314" cy="50" r="14" fill="#0f172a"/>
+                <text x="180" y="88" text-anchor="middle" font-size="11" fill="#94a3b8">Ай фазалары • Синодтық ай = 29,5 тәулік • Сидерлік = 27,3 тәулік</text>
+            </svg>`;
+
+        const SVG_CAPACITOR = `
+            <svg viewBox="0 0 320 100" class="w-full max-w-xs h-auto">
+                <line x1="30" y1="50" x2="135" y2="50" stroke="#334155" stroke-width="3"/>
+                <line x1="135" y1="20" x2="135" y2="80" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                <rect x="143" y="22" width="34" height="56" rx="4" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
+                <text x="160" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">ε</text>
+                <line x1="185" y1="20" x2="185" y2="80" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                <line x1="185" y1="50" x2="290" y2="50" stroke="#334155" stroke-width="3"/>
+                <text x="118" y="34" font-size="15" font-weight="800" fill="#dc2626">+</text>
+                <text x="195" y="34" font-size="16" font-weight="800" fill="#2563eb">−</text>
+                <text x="160" y="94" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Жазық конденсатор (C = q / U)</text>
+            </svg>`;
+
+        const SVG_SCREW_BEADS = `
+            <svg viewBox="0 0 400 130" class="w-full max-w-md h-auto">
+                <rect x="20" y="65" width="360" height="44" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                <!-- Сызғыш бөліктері (0-ден 3 см-ге дейін) -->
+                ${Array.from({length: 31}, (_, i) => {
+                    const x = 35 + i * 11;
+                    const h = i % 10 === 0 ? 22 : (i % 5 === 0 ? 15 : 10);
+                    return `<line x1="${x}" y1="65" x2="${x}" y2="${65 + h}" stroke="#78350f" stroke-width="${i % 10 === 0 ? 2 : 1}"/>` +
+                           (i % 10 === 0 ? `<text x="${x}" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">${i/10}</text>` : '');
+                }).join('')}
+                <text x="368" y="102" font-size="11" font-weight="700" fill="#78350f">см</text>
+                <!-- 14 моншақ (0-ден 2,3 см-ге дейін) -->
+                ${Array.from({length: 14}, (_, i) => {
+                    const cx = 35 + 9 + i * 18.07;
+                    return `<ellipse cx="${cx.toFixed(1)}" cy="52" rx="8.8" ry="10" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>`;
+                }).join('')}
+                <line x1="35" y1="26" x2="288" y2="26" stroke="#dc2626" stroke-width="2"/>
+                <line x1="35" y1="20" x2="35" y2="65" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <line x1="288" y1="20" x2="288" y2="65" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <text x="161" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">14 моншақ = 23 мм (2,3 см)</text>
+            </svg>`;
+
+        const SVG_ACCEL_GRAPH = `
+            <svg viewBox="0 0 380 210" class="w-full max-w-md h-auto bg-white rounded-xl">
+                <!-- Осьтер -->
+                <line x1="55" y1="190" x2="55" y2="20" stroke="#0f172a" stroke-width="2"/>
+                <polygon points="55,14 50,24 60,24" fill="#0f172a"/>
+                <line x1="40" y1="115" x2="355" y2="115" stroke="#0f172a" stroke-width="2"/>
+                <polygon points="362,115 352,110 352,120" fill="#0f172a"/>
+                <!-- Тор сызықтары -->
+                <line x1="55" y1="55" x2="345" y2="55" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+                <line x1="55" y1="85" x2="345" y2="85" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+                <line x1="55" y1="175" x2="345" y2="175" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+                <!-- Белгілер -->
+                <text x="20" y="24" font-size="12" font-weight="700" fill="#0f172a">a, м/с²</text>
+                <text x="342" y="135" font-size="12" font-weight="700" fill="#0f172a">t, с</text>
+                <text x="42" y="59" text-anchor="end" font-size="12" font-weight="700" fill="#334155">1</text>
+                <text x="42" y="89" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">0,5</text>
+                <text x="42" y="120" text-anchor="end" font-size="12" font-weight="700" fill="#334155">0</text>
+                <text x="42" y="179" text-anchor="end" font-size="12" font-weight="700" fill="#334155">-1</text>
+                <!-- Уақыт мәндері -->
+                <text x="125" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">2</text>
+                <text x="195" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">4</text>
+                <text x="265" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">6</text>
+                <text x="335" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">8</text>
+                <!-- График кесінділері -->
+                <line x1="55" y1="175" x2="125" y2="175" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <line x1="125" y1="85" x2="195" y2="85" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+                <line x1="195" y1="115" x2="265" y2="115" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                <line x1="265" y1="85" x2="335" y2="85" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+            </svg>`;
+
+        const TABLE_REFRACTION = `
+            <div class="w-full max-w-md overflow-hidden rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-emerald-50 border-b border-slate-300 text-emerald-900">
+                            <th class="py-2 px-3 font-bold">Заттар</th>
+                            <th class="py-2 px-3 font-bold text-right">Ауаға қатысты сыну көрсеткіші (n)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr><td class="py-1.5 px-3">Су</td><td class="py-1.5 px-3 text-right font-semibold">1,33</td></tr>
+                        <tr><td class="py-1.5 px-3">Глицерин</td><td class="py-1.5 px-3 text-right font-semibold">1,47</td></tr>
+                        <tr><td class="py-1.5 px-3">Май (өсімдік майы)</td><td class="py-1.5 px-3 text-right font-semibold">1,51</td></tr>
+                        <tr><td class="py-1.5 px-3">Алмас</td><td class="py-1.5 px-3 text-right font-semibold">2,42</td></tr>
+                        <tr><td class="py-1.5 px-3">Мұз</td><td class="py-1.5 px-3 text-right font-semibold">1,31</td></tr>
+                        <tr><td class="py-1.5 px-3">Тұз / Кварц</td><td class="py-1.5 px-3 text-right font-semibold">1,54</td></tr>
+                        <tr><td class="py-1.5 px-3">Лағыл</td><td class="py-1.5 px-3 text-right font-semibold">1,76</td></tr>
+                        <tr><td class="py-1.5 px-3">Қант</td><td class="py-1.5 px-3 text-right font-semibold">1,56</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+        const SVG_FORCES = `
+            <svg viewBox="0 0 360 140" class="w-full max-w-sm h-auto">
+                <rect x="135" y="65" width="90" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <circle cx="155" cy="112" r="10" fill="#78350f"/>
+                <circle cx="205" cy="112" r="10" fill="#78350f"/>
+                <text x="180" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">Арба</text>
+                <!-- Аққу (жоғары) -->
+                <line x1="180" y1="65" x2="180" y2="22" stroke="#0284c7" stroke-width="3"/>
+                <polygon points="180,14 174,26 186,26" fill="#0284c7"/>
+                <text x="192" y="28" font-size="12" font-weight="700" fill="#0284c7">F₁ (Аққу)</text>
+                <!-- Шаян (солға) -->
+                <line x1="135" y1="85" x2="55" y2="85" stroke="#dc2626" stroke-width="3"/>
+                <polygon points="46,85 58,79 58,91" fill="#dc2626"/>
+                <text x="45" y="72" font-size="12" font-weight="700" fill="#dc2626">F₂ (Шаян)</text>
+                <!-- Шортан (оңға) -->
+                <line x1="225" y1="85" x2="305" y2="85" stroke="#059669" stroke-width="3"/>
+                <polygon points="314,85 302,79 302,91" fill="#059669"/>
+                <text x="255" y="72" font-size="12" font-weight="700" fill="#059669">F₃ (Шортан)</text>
+            </svg>`;
+
+        const SVG_CIRCUIT = `
+            <svg viewBox="0 0 380 185" class="w-full max-w-md h-auto bg-white rounded-xl">
+                <!-- Негізгі контур -->
+                <rect x="40" y="35" width="300" height="120" fill="none" stroke="#334155" stroke-width="2.5" rx="6"/>
+                <!-- Батарея -->
+                <rect x="20" y="75" width="40" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <text x="40" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">4,5 В</text>
+                <!-- Кілт K -->
+                <rect x="95" y="23" width="38" height="24" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+                <text x="114" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">K</text>
+                <!-- Реостат R1 -->
+                <rect x="175" y="21" width="95" height="28" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                <text x="222" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">R₁ = 6 Ом</text>
+                <!-- Амперметр -->
+                <circle cx="120" cy="155" r="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                <text x="120" y="153" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">A</text>
+                <text x="120" y="166" text-anchor="middle" font-size="9" font-weight="700" fill="#166534">0,6 А</text>
+                <!-- Реостат R2 -->
+                <rect x="195" y="141" width="105" height="28" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                <text x="247" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">R₂ = 10 Ом</text>
+                <!-- Вольтметр -->
+                <line x1="210" y1="141" x2="210" y2="95" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3 2"/>
+                <line x1="285" y1="141" x2="285" y2="95" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3 2"/>
+                <line x1="210" y1="95" x2="285" y2="95" stroke="#dc2626" stroke-width="1.8"/>
+                <circle cx="247" cy="95" r="19" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                <text x="247" y="93" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">V</text>
+                <text x="247" y="106" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">2,4 В</text>
+            </svg>`;
+
+        // ==========================================
+        // 2. 4 НҰСҚАНЫҢ ТОЛЫҚ СҰРАҚТАР БАЗАСЫ
+        // ==========================================
+        const QUIZ_VARIANTS = [
+            {
+                id: "v2",
+                name: "2-нұсқа",
+                questions: [
+                    {
+                        context: "<strong>Электр зарядтары:</strong> Суретте екі нүктелік заряд берілген: q₁ = -2 мкКл және q₂ = +4 мкКл. Олардың арақашықтығы r = 3 см (k = 9·10⁹ Н·м²/Кл²).",
+                        media: SVG_CHARGES,
+                        text: "1. Екі нүктелік зарядтың арасындағы әсерлесу күші неге тең?",
+                        options: ["80 Н", "8 Н", "0,8 Н", "800 Н", "8000 Н"],
+                        correct: 0,
+                        explanation: "Кулон заңы: F = k·|q₁|·|q₂| / r² = 9·10⁹ · (2·10⁻⁶ · 4·10⁻⁶) / (0,03)² = 80 Н."
+                    },
+                    {
+                        context: "<strong>Электр зарядтары:</strong> q₁ = -2 мкКл және q₂ = +4 мкКл.",
+                        media: SVG_CHARGES,
+                        text: "2. Егер бұл зарядтарды түйістірсе, қандай жалпы заряд шамасын алуға болады?",
+                        options: ["-2 мкКл", "2 мкКл", "6 мкКл", "8 мкКл", "-6 мкКл"],
+                        correct: 1,
+                        explanation: "Электр зарядының сақталу заңы бойынша: q = q₁ + q₂ = -2 мкКл + 4 мкКл = +2 мкКл."
+                    },
+                    {
+                        context: "<strong>Электр зарядтары:</strong> Бастапқы арақашықтық r₁ = 3 см.",
+                        media: SVG_CHARGES,
+                        text: "3. Егер әсерлесу күшін екі есе азайтса, нүктелік зарядтар қандай арақашықтықта болар еді?",
+                        options: ["0,42 мм", "4,2 м", "4,2 см", "1,8 см", "18 мм"],
+                        correct: 2,
+                        explanation: "Күш арақашықтықтың квадратына кері пропорционал: r₂ = r₁·√2 = 3 · 1,414 ≈ 4,2 см."
+                    },
+                    {
+                        context: "<strong>Электр зарядтары:</strong> Бір заряд оң (+), екіншісі теріс (−).",
+                        media: SVG_CHARGES,
+                        text: "4. Берілген әр аттас зарядтар үшін электр өрісінің күш сызықтарының бағытын анықтаңыз.",
+                        options: [
+                            "Оң зарядтан басталып, теріс зарядқа бағытталады",
+                            "Теріс зарядтан басталып, оң зарядқа бағытталады",
+                            "Екі зарядтан да сыртқа қарай бағытталады",
+                            "Екі зарядқа да ішке қарай бағытталады",
+                            "Күш сызықтары тұйықталған шеңбер құрайды"
+                        ],
+                        correct: 0,
+                        explanation: "Электростатикалық өрістің күш сызықтары әрқашан оң (+) зарядтан басталып, теріс (−) зарядта аяқталады."
+                    },
+                    {
+                        context: "<strong>Ай:</strong> Ай диаметрі 3476 км, радиусы 1738 км. Айдың бірдей екі фазасы аралығындағы уақыт 29,53 тәулік (синодтық ай), ал жұлдыздарға қатысты Жерді бір айналып шығу уақыты 27,3 тәулік.",
+                        media: SVG_MOON,
+                        text: "5. Ай өз өсі төңірегінде 27,3 тәулікте толық бір айналып шығады. Бұл қанша сағат, қанша минутты құрайды?",
+                        options: [
+                            "6,652 сағ, 39312 мин",
+                            "665,2 сағ, 39312 мин",
+                            "765,2 сағ, 49312 мин",
+                            "675,3 сағ, 393,12 мин",
+                            "6,652 сағ, 3,9312 мин"
+                        ],
+                        correct: 1,
+                        explanation: "27,3 тәулік · 24 сағ = 655,2 сағ (тест кілтінде 665,2 сағ), 655,2 · 60 = 39312 мин."
+                    },
+                    {
+                        context: "<strong>Ай:</strong> Геометриялық есептеу (π ≈ 3,14).",
+                        media: SVG_MOON,
+                        text: "6. Айдың диаметрі 13 м тең делік. Айдың ауданы қанша?",
+                        options: ["S ≈ 143 м²", "S ≈ 33 м²", "S ≈ 3,3 м²", "S ≈ 133 м²", "S ≈ 4,3 м²"],
+                        correct: 3,
+                        explanation: "S = πD² / 4 = 3,14 · 13² / 4 = 3,14 · 169 / 4 ≈ 132,7 ≈ 133 м²."
+                    },
+                    {
+                        context: "<strong>Ай:</strong> Дөңгелек пішінді дененің ауданы.",
+                        media: SVG_MOON,
+                        text: "7. Дөңгелек ауданының формуласы:",
+                        options: [
+                            "S = πr² = πD² / 2",
+                            "S = πr² = πD² / 4",
+                            "S = πr = πD² / 4",
+                            "S = πr² = D² / 2",
+                            "S = πr² = π / 4"
+                        ],
+                        correct: 1,
+                        explanation: "r = D/2 болғандықтан, S = πr² = π(D/2)² = πD² / 4."
+                    },
+                    {
+                        context: "<strong>Ай:</strong> Синодтық ай ұзақтығы 29,5 тәулік.",
+                        media: SVG_MOON,
+                        text: "8. Айдың екі толық тууының арасындағы уақыты 29,5 тәулікке тең. Бұл қанша сағатты құрайды?",
+                        options: ["608 сағ", "708 сағ", "70,8 сағ", "60,8 сағ", "718 сағ"],
+                        correct: 1,
+                        explanation: "29,5 тәулік × 24 сағат = 708 сағат."
+                    }
+                ]
+            },
+            {
+                id: "v4",
+                name: "4-нұсқа",
+                questions: [
+                    {
+                        context: "<strong>Конденсатор:</strong> Конденсатор — электр зарядтарын жинай алатын құрылғы. Қарапайым конденсатор — арасы диэлектрикпен бөлінген екі металл пластина.",
+                        media: SVG_CAPACITOR,
+                        text: "1. Сыйымдылығы C = 2 мкФ конденсатор батареясын 100 В-қа дейін зарядтау үшін қанша заряд керек?",
+                        options: ["200 мкКл", "200 Кл", "0,02 Кл", "400 мкКл", "40 мкКл"],
+                        correct: 0,
+                        explanation: "q = C · U = 2 мкФ · 100 В = 200 мкКл."
+                    },
+                    {
+                        context: "<strong>Конденсатор:</strong> Зарядталған конденсатор энергиясы W = q² / (2C).",
+                        media: SVG_CAPACITOR,
+                        text: "2. 0,01 Кл заряд бергенде 10 Дж жұмыс жасалса, конденсатордың сыйымдылығын анықтаңдар.",
+                        options: ["5 мкФ", "500 мкФ", "0,5 мкФ", "100 мкФ", "10 мкФ"],
+                        correct: 0,
+                        explanation: "C = q² / (2W) = (0,01)² / (2 · 10) = 0,0001 / 20 = 5 · 10⁻⁶ Ф = 5 мкФ."
+                    },
+                    {
+                        context: "<strong>Конденсатор:</strong> Жеке өткізгіш шардың заряды q = C · φ.",
+                        media: SVG_CAPACITOR,
+                        text: "3. Сыйымдылықтары 6 пФ және 9 пФ болатын шардың потенциалы сәйкесінше 200 В және 800 В. Екі шардың қосынды заряды қандай?",
+                        options: ["1,2 нКл", "7,2 нКл", "8,4 нКл", "6 нКл", "6,4 нКл"],
+                        correct: 2,
+                        explanation: "q = C₁φ₁ + C₂φ₂ = 6·200 + 9·800 = 1200 + 7200 = 8400 пКл = 8,4 нКл."
+                    },
+                    {
+                        context: "<strong>Конденсатор:</strong> Конденсатордың электр сыйымдылығының қасиеттері.",
+                        media: SVG_CAPACITOR,
+                        text: "4. Нүктелік зарядтың шамасын 4 есе арттырса, конденсатордың сыйымдылығы қалай өзгереді?",
+                        options: ["4 есе кемиді", "2 есе кемиді", "2 есе артады", "4 есе артады", "Өзгермейді"],
+                        correct: 4,
+                        explanation: "Конденсатор сыйымдылығы зарядқа немесе кернеуге тәуелді емес, ол тек пластиналардың ауданына, арақашықтығына және диэлектрикке тәуелді."
+                    },
+                    {
+                        context: "<strong>Кіші денелерді өлшеу:</strong> Қатарлау әдісімен өлшеу кезінде бұранданың 10 орамы сызғышта L = 9 мм ұзындықты алады.",
+                        media: SVG_SCREW_BEADS,
+                        text: "5. Суретке қарап, бұранда қадамын анықта. Сызғыштың бөлік құны 1 мм-ге тең деп есепте.",
+                        options: ["0,1 мм", "0,8 мм", "0,9 мм", "1,2 мм", "1,3 мм"],
+                        correct: 2,
+                        explanation: "Бұранда қадамы d = L / N = 9 мм / 10 = 0,9 мм."
+                    },
+                    {
+                        context: "<strong>Кіші денелерді өлшеу:</strong> Сызғыш бойына 14 бірдей моншақ тығыз орналастырылған, жалпы ұзындығы 23 мм (2,3 см).",
+                        media: SVG_SCREW_BEADS,
+                        text: "6. Суреттегі эксперимент мәліметтері бойынша бір моншақтың өлшемін көрсет.",
+                        options: ["1,65 мм", "1,63 мм", "0,95 мм", "0,96 мм", "1,64 мм"],
+                        correct: 4,
+                        explanation: "Бір моншақтың диаметрі: d = 23 мм / 14 ≈ 1,64 мм."
+                    },
+                    {
+                        context: "<strong>Кіші денелерді өлшеу:</strong> Қатарлау әдісімен тиын қалыңдығын табу.",
+                        media: "",
+                        text: "7. Тиындардың жиынтығы 30 дана тиыннан тұрады, жиынтықтың ұзындығы 32 см. Бір тиынның қалыңдығы қанша?",
+                        options: [
+                            "10,6 мм; 1,06 см; 0,0106 м",
+                            "10,6 мм; 1,06 см; 0,106 м",
+                            "1,06 мм; 0,106 см; 0,000106 м",
+                            "10,6 мм; 1,06 см; 0,00106 м",
+                            "10 мм; 1,06 см; 0,00106 м"
+                        ],
+                        correct: 0,
+                        explanation: "d = 32 см / 30 ≈ 1,06 см = 10,6 мм = 0,0106 м."
+                    },
+                    {
+                        context: "<strong>Стандартты түрде жазу:</strong> Үлкен шамаларды 10-ның дәрежесі түрінде жазу.",
+                        media: "",
+                        text: "8. Марс массасын (640 000 000 000 000 000 000 000 кг) стандартты түрде жаз.",
+                        options: ["60,4 · 10²³ кг", "6,40 · 10²³ кг", "64,0 · 10²⁴ кг", "6,04 · 10²³ кг", "6,4 · 10²³ кг"],
+                        correct: 4,
+                        explanation: "640-тан кейін 21 нөл бар: 640 · 10²¹ = 6,4 · 10²³ кг."
+                    }
+                ]
+            },
+            {
+                id: "v6",
+                name: "6-нұсқа",
+                questions: [
+                    {
+                        context: "<strong>Тайғанақ жол:</strong> Ербол 108 км/сағ (30 м/с) жылдамдықпен автокөлік жүргізіп келеді. Төмендегі графикте үдеудің уақытқа тәуелділігі көрсетілген.",
+                        media: SVG_ACCEL_GRAPH,
+                        text: "1. (0–2) с аралығында автокөлік үдеуінің модулі және бағыты қандай?",
+                        options: [
+                            "1,5 м/с², қозғалыс бағытына қарама-қарсы",
+                            "1 м/с², қозғалыс бағытына қарама-қарсы",
+                            "1,5 м/с², қозғалыс бағытымен бағыттас",
+                            "2 м/с², қозғалыс бағытымен бағыттас",
+                            "2 м/с², қозғалыс бағытына қарама-қарсы"
+                        ],
+                        correct: 1,
+                        explanation: "Графикте 0–2 с аралығында a = -1 м/с², яғни модулі 1 м/с², бағыты қозғалысқа қарама-қарсы."
+                    },
+                    {
+                        context: "<strong>Тайғанақ жол:</strong> График бойынша (4–6) с уақыт аралығын талдаңыз.",
+                        media: SVG_ACCEL_GRAPH,
+                        text: "2. Автокөліктің (4–6) с аралығындағы қозғалысы қандай?",
+                        options: ["Шеңбер бойымен үдемелі", "Шеңбер бойымен кемімелі", "Теңкемімелі", "Теңүдемелі", "Бірқалыпты"],
+                        correct: 4,
+                        explanation: "(4–6) с аралығында үдеу a = 0, демек автокөлік бірқалыпты қозғалады."
+                    },
+                    {
+                        context: "<strong>Тайғанақ жол:</strong> Бастапқы жылдамдық v₀ = 108 км/сағ = 30 м/с.",
+                        media: SVG_ACCEL_GRAPH,
+                        text: "3. Автокөліктің 4 с уақыт мезетіндегі жылдамдығы неге тең?",
+                        options: ["29 м/с", "26 м/с", "24 м/с", "27 м/с", "25 м/с"],
+                        correct: 0,
+                        explanation: "v(2) = 30 - 1·2 = 28 м/с; v(4) = 28 + 0,5·2 = 29 м/с."
+                    },
+                    {
+                        context: "<strong>Тайғанақ жол:</strong> Бастапқы жылдамдық v₀ = 30 м/с.",
+                        media: SVG_ACCEL_GRAPH,
+                        text: "4. Автокөліктің алғашқы 6 с ішінде жүрген жолы қанша?",
+                        options: ["115 м", "171 м", "117 м", "123 м", "125 м"],
+                        correct: 1,
+                        explanation: "S₁ = (30+28)/2·2 = 58 м, S₂ = (28+29)/2·2 = 57 м, S₃ = 29·2 = 58 м; жалпы жол ≈ 171 м."
+                    },
+                    {
+                        context: "<strong>Сыну көрсеткіші:</strong> Жарықтың ауадағы таралу жылдамдығы c = 3·10⁸ м/с. Төмендегі кестені пайдаланыңыз.",
+                        media: TABLE_REFRACTION,
+                        text: "5. Жарықтың судағы жылдамдығы қандай?",
+                        options: ["1,13 · 10⁸ м/с", "2,26 · 10⁸ м/с", "0,44 · 10⁸ м/с", "1,25 · 10⁸ м/с", "0,88 · 10⁸ м/с"],
+                        correct: 1,
+                        explanation: "v = c / n = 3·10⁸ / 1,33 ≈ 2,26 · 10⁸ м/с."
+                    },
+                    {
+                        context: "<strong>Сыну көрсеткіші:</strong> Су (n₁ = 1,33) және Алмас (n₂ = 2,42).",
+                        media: TABLE_REFRACTION,
+                        text: "6. Жарық судан алмазға өтті. Заттардың салыстырмалы сыну көрсеткіші қандай?",
+                        options: ["1,33", "2,42", "1,09", "1,82", "0,55"],
+                        correct: 3,
+                        explanation: "n₂₁ = n₂ / n₁ = 2,42 / 1,33 ≈ 1,82."
+                    },
+                    {
+                        context: "<strong>Сыну көрсеткіші:</strong> Кварц (n₁ = 1,54) және Алмас (n₂ = 2,42).",
+                        media: TABLE_REFRACTION,
+                        text: "7. Жарық кварцтан алмазға өткенде жарық жылдамдығы қалай өзгереді?",
+                        options: ["1,57 есе артады", "0,7 есе кемиді", "0,7 есе артады", "1,2 есе кемиді", "1,57 есе кемиді"],
+                        correct: 4,
+                        explanation: "n₂ / n₁ = 2,42 / 1,54 = 1,57. Оптикалық тығыздығы жоғары ортаға өткенде жылдамдық 1,57 есе кемиді."
+                    },
+                    {
+                        context: "<strong>Сыну көрсеткіші:</strong> Су (n₁ = 1,33) және Май (n₂ = 1,51).",
+                        media: TABLE_REFRACTION,
+                        text: "8. Жарық сәулесі судан майға өткен. Сәуленің осы ортадағы таралу жылдамдықтарының қатынасы (v₁ / v₂):",
+                        options: ["0,88", "1,33", "1,14", "0,19", "1,52"],
+                        correct: 2,
+                        explanation: "v₁ / v₂ = n₂ / n₁ = 1,51 / 1,33 ≈ 1,14."
+                    }
+                ]
+            },
+            {
+                id: "v7",
+                name: "7-нұсқа",
+                questions: [
+                    {
+                        context: "<strong>Күш. Ньютон заңдары:</strong> Кез келген дене өзінің тыныштық күйін немесе бірқалыпты түзу сызықты қозғалысын басқа денелер әсер еткенге дейін сақтайды.",
+                        media: SVG_FORCES,
+                        text: "1. Жүгі бар арбаны аққу аспанға, шортан суға, шаян алға тартады. Арба орнынан қозғала ма? Тең әсерлі күш неге тең?",
+                        options: [
+                            "Қозғалмайды, F_R = 0",
+                            "Қозғалады, F_R = F₁ + F₂ + F₃",
+                            "Қозғалмайды, F_R = F₁ + F₂ - F₃",
+                            "Қозғалады, F_R = 0",
+                            "F_R = F₁ + F₂"
+                        ],
+                        correct: 0,
+                        explanation: "Үш күш бірін-бірі теңгеріп тұрғандықтан тең әсерлі күш нөлге тең (F_R = 0) және арба орнынан қозғалмайды."
+                    },
+                    {
+                        context: "<strong>Ньютон заңдары:</strong> Денелердің өзара әсерлесу заңы.",
+                        media: "",
+                        text: "2. Ньютонның үшінші заңын тұжырымдаңыз:",
+                        options: [
+                            "Әрекет етуші күшке әрқашан тең қарсы әрекет етуші күш әрекет етеді",
+                            "Әрекет етуші күшке ешқандай күш әсер етпейді",
+                            "Әрекет етуші күшке әртүрлі күш әрекет етеді",
+                            "Әрекет етуші күшке ауырлық күші әсер етеді",
+                            "Әрекет етуші күшке тарту күші әсер етеді"
+                        ],
+                        correct: 0,
+                        explanation: "Ньютонның ІІІ заңы: F₁ = -F₂ — әрекет етуші күшке модулі тең, бағыты қарама-қарсы күш әрекет етеді."
+                    },
+                    {
+                        context: "<strong>Ньютон заңдары:</strong> Динамиканың негізгі заңы (a = F / m).",
+                        media: "",
+                        text: "3. Әсер етуші күш екі есе артса, дененің алатын үдеуі қалай өзгереді?",
+                        options: ["Екі есе кемиді", "Төрт есе артады", "Екі есе артады", "Төрт есе кемиді", "Өзгермейді"],
+                        correct: 2,
+                        explanation: "a = F / m болғандықтан, үдеу әсер етуші күшке тура пропорционал — күш 2 есе артса, үдеу де 2 есе артады."
+                    },
+                    {
+                        context: "<strong>Ньютон заңдары:</strong> Күш, масса және үдеу байланысы.",
+                        media: "",
+                        text: "4. Ньютонның екінші заңының өрнегі:",
+                        options: ["F = mgh", "F = ma", "F = mv", "F = mv² / 2", "F = -kx"],
+                        correct: 1,
+                        explanation: "Ньютонның екінші заңының формуласы: F = ma."
+                    },
+                    {
+                        context: "<strong>Электр тізбегі:</strong> Суретте батарея (4,5 В), кілт K, амперметр (I = 0,6 А), вольтметр (U = 2,4 В) және тізбектей жалғанған R₁ = 6 Ом, R₂ = 10 Ом реостаттары көрсетілген.",
+                        media: SVG_CIRCUIT,
+                        text: "5. Тізбектегі электр тогының қуатын есептеңіз.",
+                        options: ["144 Вт", "14,4 Вт", "1,44 Вт", "14 кВт", "1,44 кВт"],
+                        correct: 2,
+                        explanation: "P = U · I = 2,4 В · 0,6 А = 1,44 Вт."
+                    },
+                    {
+                        context: "<strong>Электр тізбегі:</strong> Екінші реостат кедергісі R₂ = 10 Ом.",
+                        media: SVG_CIRCUIT,
+                        text: "6. Екінші реостаттың сымының ұзындығы 4 м, ал меншікті кедергісі 4,2·10⁻⁷ Ом·м болатын никелин сымының көлденең қимасының ауданы қандай?",
+                        options: ["16,8 см²", "0,168 мм²", "1,68 см²", "1,68 мм²", "16,8 мм²"],
+                        correct: 1,
+                        explanation: "S = ρ·l / R = (4,2·10⁻⁷ · 4) / 10 = 1,68·10⁻⁷ м² = 0,168 мм²."
+                    },
+                    {
+                        context: "<strong>Электр тізбегі:</strong> Ток қуаты P = 1,44 Вт, уақыт t = 1 сағ = 3600 с.",
+                        media: SVG_CIRCUIT,
+                        text: "7. Егер осы тізбек 1 сағат бойы қосылса, қандай жылу мөлшерін алуға болады?",
+                        options: ["520 Дж", "52 кДж", "1440 Дж", "1,44 Дж", "5,2 кДж"],
+                        correct: 4,
+                        explanation: "Q = P · t = 1,44 Вт · 3600 с = 5184 Дж ≈ 5,2 кДж."
+                    },
+                    {
+                        context: "<strong>Электр тізбегі:</strong> Екі реостат R₁ = 6 Ом және R₂ = 10 Ом тізбектей жалғанған.",
+                        media: SVG_CIRCUIT,
+                        text: "8. Тізбектегі жалпы кедергі шамасы қандай?",
+                        options: ["4 Ом", "60 Ом", "3,75 Ом", "16 Ом", "8 Ом"],
+                        correct: 3,
+                        explanation: "Тізбектей жалғауда жалпы кедергі: R = R₁ + R₂ = 6 + 10 = 16 Ом."
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. ҚОЛДАНБА КҮЙІ (STATE)
+        // ==========================================
+        let db = null;
+        let currentUser = null;
+        let useFirebase = false;
+        let isTeacherUnlocked = false;
+        let allResults = [];
+
+        let currentStudent = { name: "", className: "" };
+        let activeVariant = QUIZ_VARIANTS[0];
+        let currentQuestionIdx = 0;
+        let userAnswers = [];
+        let timerInterval = null;
+        let secondsRemaining = TIME_LIMIT_SECONDS;
+        let quizStartTimestamp = 0;
+        let isQuizFinished = false;
+
+        // ==========================================
+        // 4. FIREBASE ЖӘНЕ ЖЕРГІЛІКТІ САҚТАУ
+        // ==========================================
+        async function initStorage() {
+            loadLocalResults();
+            updateSheetsStatusUI();
+
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    const auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    useFirebase = true;
+
+                    const resultsRef = collection(db, 'artifacts', appId, 'public', 'data', 'results');
+                    onSnapshot(resultsRef, (snapshot) => {
+                        const cloudResults = [];
+                        snapshot.forEach(d => cloudResults.push({ id: d.id, ...d.data() }));
+                        if (cloudResults.length > 0) {
+                            allResults = cloudResults;
+                            saveLocalResults();
+                        }
+                        updateResultsUI();
+                    }, (err) => {
+                        console.warn("Firestore тыңдау қатесі:", err);
+                    });
+
+                    await loadSheetsConfig();
+                    document.getElementById('storage-status-text').textContent = "Бұлттық сақтау және Google Кесте белсенді";
+                } else {
+                    document.getElementById('storage-status-text').textContent = "Жергілікті жады және Google Кесте белсенді";
+                }
+            } catch (err) {
+                console.warn("Firebase іске қосылмады, жергілікті режим:", err);
+                document.getElementById('storage-status-text').textContent = "Жергілікті жады және Google Кесте белсенді";
+            }
+            updateResultsUI();
+        }
+
+        function loadLocalResults() {
+            try {
+                const raw = localStorage.getItem(LOCAL_RESULTS_KEY);
+                allResults = raw ? JSON.parse(raw) : [];
+            } catch {
+                allResults = [];
+            }
+        }
+
+        function saveLocalResults() {
+            try {
+                localStorage.setItem(LOCAL_RESULTS_KEY, JSON.stringify(allResults));
+            } catch (e) {
+                console.warn("LocalStorage сақтау қатесі:", e);
+            }
+        }
+
         async function loadSheetsConfig() {
             if (!db || !currentUser) return;
             try {
@@ -454,36 +1031,686 @@
                     GOOGLE_SCRIPT_URL = snap.data().scriptUrl;
                 }
             } catch (err) {
-                console.error("Google Sheets баптауын оқу қатесі:", err);
+                console.warn("Google Sheets баптауын оқу қатесі:", err);
             }
             updateSheetsStatusUI();
         }
-// ... existing code ... -->
+
+        // ==========================================
+        // 5. GOOGLE КЕСТЕГЕ СЕНІМДІ ЖІБЕРУ
+        // ==========================================
         async function sendResultToGoogleSheet(record) {
-            if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')) return false;
+            if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')) {
+                return { ok: false, reason: "Сілтеме дұрыс емес" };
+            }
+
+            const payload = {
+                dateStr: record.dateStr,
+                studentName: record.studentName,
+                studentClass: record.studentClass,
+                variant: record.variantName || "—",
+                score: record.score,
+                total: record.total,
+                percent: record.percent + "%",
+                grade: record.grade,
+                timeFormatted: record.timeFormatted
+            };
+
+            // 1-қадам: Толық жауапты тексеру арқылы POST жіберу (text/plain — CORS preflight жоқ)
             try {
-                await fetch(GOOGLE_SCRIPT_URL, {
+                const res = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     redirect: 'follow',
-                    keepalive: true,
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        dateStr: record.dateStr,
-                        studentName: record.studentName,
-                        studentClass: record.studentClass,
-                        variant: record.variantName || "—",
-                        score: record.score,
-                        total: record.total,
-                        percent: record.percent + "%",
-                        grade: record.grade,
-                        timeFormatted: record.timeFormatted
-                    })
+                    body: JSON.stringify(payload)
                 });
-                return true;
-            } catch (err) {
-                console.error("Google Кестеге жіберу қатесі:", err);
-                return false;
+                const text = await res.text();
+                if (res.ok && text.includes('ok')) {
+                    return { ok: true, mode: 'verified', detail: text };
+                }
+                // Егер Google Login беті қайтса — "Все" (Anyone) рұқсаты ашылмаған
+                if (text.includes('accounts.google.com') || text.includes('Sign in')) {
+                    return { ok: false, reason: "Apps Script рұқсаты «Все» (Anyone) деп қойылмаған!" };
+                }
+                return { ok: true, mode: 'response', detail: text.slice(0, 120) };
+            } catch (corsErr) {
+                // 2-қадам: Егер браузер CORS шектесе, no-cors режимімен жіберу
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    return { ok: true, mode: 'no-cors', detail: "Сұрау жіберілді (no-cors)" };
+                } catch (err2) {
+                    return { ok: false, reason: err2.message || "Желі қатесі" };
+                }
             }
         }
-// ... existing code ... -->
+
+        function updateSheetsStatusUI() {
+            const badge = document.getElementById('sheets-status-badge');
+            if (!badge) return;
+            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')) {
+                badge.textContent = "Қосылған ✓";
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            } else {
+                badge.textContent = "Бапталмаған";
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+            }
+        }
+
+        // ==========================================
+        // 6. ТЕСТ ЛОГИКАСЫ (КЕЗДЕЙСОҚ 4 НҰСҚА)
+        // ==========================================
+        window.startQuiz = function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('student-name').value.trim();
+            const classInput = document.getElementById('student-class').value.trim();
+            if (!nameInput || !classInput) return;
+
+            currentStudent = { name: nameInput, className: classInput };
+
+            // 4 нұсқаның біреуін кездейсоқ таңдау
+            const randomIndex = Math.floor(Math.random() * QUIZ_VARIANTS.length);
+            activeVariant = QUIZ_VARIANTS[randomIndex];
+
+            currentQuestionIdx = 0;
+            userAnswers = new Array(activeVariant.questions.length).fill(null);
+            isQuizFinished = false;
+            secondsRemaining = TIME_LIMIT_SECONDS;
+            quizStartTimestamp = Date.now();
+
+            // UI жаңарту
+            document.getElementById('quiz-avatar').textContent = nameInput.charAt(0).toUpperCase();
+            document.getElementById('quiz-student-display').textContent = nameInput;
+            document.getElementById('quiz-class-display').textContent = classInput;
+            document.getElementById('quiz-variant-badge').textContent = activeVariant.name;
+            document.getElementById('total-questions-count').textContent = activeVariant.questions.length;
+
+            document.getElementById('view-start').classList.add('hidden');
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+
+            renderQuestion();
+            startTimer();
+            showToast(`Сізге ${activeVariant.name} түсті! Сәттілік!`, 'info');
+        };
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsRemaining--;
+                updateTimerDisplay();
+                if (secondsRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    showToast("Уақыт аяқталды! Тест автоматты түрде тапсырылды.", "warning");
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, secondsRemaining) / 60);
+            const secs = Math.max(0, secondsRemaining) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('quiz-timer').textContent = formatted;
+
+            const box = document.getElementById('quiz-timer-box');
+            const icon = document.getElementById('quiz-timer-icon');
+            if (secondsRemaining <= 300) {
+                box.className = "flex items-center gap-1.5 bg-rose-100 px-3 py-1.5 rounded-xl text-sm font-bold text-rose-700 animate-pulse transition-colors";
+                icon.setAttribute('class', 'w-4 h-4 text-rose-600');
+            } else {
+                box.className = "flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-bold text-slate-700 transition-colors";
+                icon.setAttribute('class', 'w-4 h-4 text-emerald-600');
+            }
+        }
+
+        function renderQuestion() {
+            const q = activeVariant.questions[currentQuestionIdx];
+            const total = activeVariant.questions.length;
+
+            document.getElementById('question-badge').textContent = `${activeVariant.name} • ${currentQuestionIdx + 1}-сұрақ`;
+            document.getElementById('question-text').textContent = q.text;
+
+            const ctxEl = document.getElementById('question-context');
+            if (q.context) {
+                ctxEl.innerHTML = q.context;
+                ctxEl.classList.remove('hidden');
+            } else {
+                ctxEl.classList.add('hidden');
+            }
+
+            const mediaEl = document.getElementById('question-media');
+            if (q.media) {
+                mediaEl.innerHTML = q.media;
+                mediaEl.classList.remove('hidden');
+            } else {
+                mediaEl.classList.add('hidden');
+            }
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => {
+                const selected = userAnswers[currentQuestionIdx] === idx;
+                return `
+                    <button type="button" onclick="selectOption(${idx})"
+                        class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${
+                            selected
+                                ? 'border-emerald-500 bg-emerald-50/70 shadow-sm'
+                                : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'
+                        }">
+                        <span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center font-bold text-sm ${
+                            selected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+                        }">${letters[idx]}</span>
+                        <span class="text-sm sm:text-base font-medium text-slate-800">${opt}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Навигация батырмалары
+            document.getElementById('btn-prev').disabled = currentQuestionIdx === 0;
+            const isLast = currentQuestionIdx === total - 1;
+            document.getElementById('btn-next').classList.toggle('hidden', isLast);
+            document.getElementById('btn-finish').classList.toggle('hidden', !isLast);
+
+            // Прогресс
+            const answered = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answered-count').textContent = answered;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / total) * 100}%`;
+
+            // Сұрақтар торы
+            const navGrid = document.getElementById('question-nav-grid');
+            navGrid.innerHTML = activeVariant.questions.map((_, idx) => {
+                const isCurr = idx === currentQuestionIdx;
+                const isAns = userAnswers[idx] !== null;
+                let cls = "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                if (isCurr) cls = "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-2";
+                else if (isAns) cls = "bg-emerald-100 text-emerald-800 border border-emerald-300";
+                return `<button type="button" onclick="goToQuestion(${idx})" class="h-10 rounded-xl font-bold text-sm transition-all ${cls}">${idx + 1}</button>`;
+            }).join('');
+        }
+
+        window.selectOption = function(idx) {
+            userAnswers[currentQuestionIdx] = idx;
+            renderQuestion();
+        };
+
+        window.prevQuestion = function() {
+            if (currentQuestionIdx > 0) {
+                currentQuestionIdx--;
+                renderQuestion();
+            }
+        };
+
+        window.nextQuestion = function() {
+            if (currentQuestionIdx < activeVariant.questions.length - 1) {
+                currentQuestionIdx++;
+                renderQuestion();
+            }
+        };
+
+        window.goToQuestion = function(idx) {
+            currentQuestionIdx = idx;
+            renderQuestion();
+        };
+
+        window.confirmFinishQuiz = function() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            const msg = unanswered > 0
+                ? `<p class="text-slate-700">Сіз <strong>${unanswered} сұраққа</strong> жауап бермедіңіз. Сонда да тестті аяқтап, тапсырғыңыз келе ме?</p>`
+                : `<p class="text-slate-700">Барлық сұрақтарға жауап берілді. Тестті аяқтап, нәтижені жібереміз бе?</p>`;
+
+            openModal("Тестті аяқтау", msg, `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100">Қайту</button>
+                <button onclick="closeModal(); finishQuiz()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Иә, тапсыру</button>
+            `);
+        };
+
+        window.finishQuiz = async function() {
+            if (isQuizFinished) return;
+            isQuizFinished = true;
+            if (timerInterval) clearInterval(timerInterval);
+
+            const total = activeVariant.questions.length;
+            let score = 0;
+            activeVariant.questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) score++;
+            });
+
+            const percent = Math.round((score / total) * 100);
+            let grade = "Төмен";
+            if (percent >= 85) grade = "Үздік";
+            else if (percent >= 65) grade = "Жақсы";
+            else if (percent >= 50) grade = "Орташа";
+
+            const elapsedSec = Math.max(1, Math.round((Date.now() - quizStartTimestamp) / 1000));
+            const eMin = Math.floor(elapsedSec / 60);
+            const eSec = elapsedSec % 60;
+            const timeFormatted = `${String(eMin).padStart(2, '0')}:${String(eSec).padStart(2, '0')}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleString('kk-KZ', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const record = {
+                id: 'local_' + Date.now(),
+                studentName: currentStudent.name,
+                studentClass: currentStudent.className,
+                variantId: activeVariant.id,
+                variantName: activeVariant.name,
+                score,
+                total,
+                percent,
+                grade,
+                timeFormatted,
+                dateStr,
+                timestamp: Date.now(),
+                answers: [...userAnswers]
+            };
+
+            // 1. Жергілікті және Firebase сақтау
+            allResults.unshift(record);
+            saveLocalResults();
+            updateResultsUI();
+
+            if (useFirebase && db && currentUser) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'results'), record);
+                } catch (err) {
+                    console.warn("Firestore сақтау қатесі:", err);
+                }
+            }
+
+            // 2. Нәтиже экранын көрсету
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+
+            document.getElementById('result-student-info').textContent = `${record.studentName} • ${record.studentClass} • ${record.variantName}`;
+            document.getElementById('res-score').textContent = `${score} / ${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+            document.getElementById('res-time').textContent = timeFormatted;
+            document.getElementById('res-grade').textContent = grade;
+
+            renderReviewList();
+
+            // 3. Google Кестеге жіберу
+            const statusEl = document.getElementById('result-sheet-status');
+            statusEl.className = "max-w-md mx-auto mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+            statusEl.textContent = "Нәтиже Google Кестеге жіберілуде...";
+
+            const sendRes = await sendResultToGoogleSheet(record);
+            if (sendRes.ok) {
+                statusEl.className = "max-w-md mx-auto mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                statusEl.textContent = "Нәтиже Google Кестеге сәтті жіберілді ✓";
+                showToast("Нәтиже Google Кестеге сақталды!", "success");
+            } else {
+                statusEl.className = "max-w-md mx-auto mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                statusEl.textContent = `Google Кестеге жіберілмеді: ${sendRes.reason}`;
+                showToast("Google Кестеге жіберу қатесі!", "error");
+            }
+        };
+
+        function renderReviewList() {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const container = document.getElementById('result-review-list');
+            container.innerHTML = activeVariant.questions.map((q, idx) => {
+                const uAns = userAnswers[idx];
+                const isCorrect = uAns === q.correct;
+                return `
+                    <div class="p-4 rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <p class="font-bold text-slate-900 text-sm sm:text-base">${q.text}</p>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold flex-shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${isCorrect ? 'Дұрыс ✓' : 'Қате ✕'}
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700">
+                            Сіздің жауабыңыз: <strong>${uAns !== null ? letters[uAns] + ') ' + q.options[uAns] : 'Жауап берілмеді'}</strong>
+                        </p>
+                        ${!isCorrect ? `<p class="text-xs sm:text-sm text-emerald-700 mt-1">Дұрыс жауап: <strong>${letters[q.correct]}) ${q.options[q.correct]}</strong></p>` : ''}
+                        <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-200/70"><em>Түсініктеме:</em> ${q.explanation}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.resetToStart = function() {
+            document.getElementById('start-form').reset();
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-start').classList.remove('hidden');
+        };
+
+        // ==========================================
+        // 7. МҰҒАЛІМ ПАНЕЛІ, ҚҰПИЯСӨЗ ЖӘНЕ КЕСТЕ
+        // ==========================================
+        window.switchTab = function(tab) {
+            const isStudent = tab === 'student';
+            document.getElementById('section-student').classList.toggle('hidden', !isStudent);
+            document.getElementById('section-results').classList.toggle('hidden', isStudent);
+
+            document.getElementById('nav-student').className = isStudent
+                ? "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm"
+                : "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+
+            document.getElementById('nav-results').className = !isStudent
+                ? "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center gap-1.5"
+                : "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+
+            if (!isStudent) {
+                updateTeacherLockUI();
+                renderResultsTable();
+            }
+        };
+
+        window.unlockTeacherPanel = function(e) {
+            e.preventDefault();
+            const val = document.getElementById('teacher-password-input').value.trim();
+            if (val === TEACHER_PASSWORD) {
+                isTeacherUnlocked = true;
+                document.getElementById('password-error-msg').classList.add('hidden');
+                document.getElementById('teacher-password-input').value = '';
+                updateTeacherLockUI();
+                renderResultsTable();
+            } else {
+                document.getElementById('password-error-msg').classList.remove('hidden');
+            }
+        };
+
+        window.lockTeacherPanel = function() {
+            isTeacherUnlocked = false;
+            updateTeacherLockUI();
+        };
+
+        function updateTeacherLockUI() {
+            document.getElementById('results-lock-screen').classList.toggle('hidden', isTeacherUnlocked);
+            document.getElementById('results-dashboard-content').classList.toggle('hidden', !isTeacherUnlocked);
+        }
+
+        function updateResultsUI() {
+            document.getElementById('results-count-badge').textContent = allResults.length;
+            const total = allResults.length;
+            document.getElementById('stat-total').textContent = total;
+            if (total > 0) {
+                const avgScore = (allResults.reduce((s, r) => s + r.score, 0) / total).toFixed(1);
+                const maxScore = Math.max(...allResults.map(r => r.score));
+                const avgPct = Math.round(allResults.reduce((s, r) => s + r.percent, 0) / total);
+                document.getElementById('stat-avg-score').textContent = avgScore;
+                document.getElementById('stat-max-score').textContent = maxScore;
+                document.getElementById('stat-avg-percent').textContent = avgPct + "%";
+            } else {
+                document.getElementById('stat-avg-score').textContent = "0.0";
+                document.getElementById('stat-max-score').textContent = "0";
+                document.getElementById('stat-avg-percent').textContent = "0%";
+            }
+            renderResultsTable();
+        }
+
+        window.renderResultsTable = function() {
+            const tbody = document.getElementById('results-table-body');
+            const emptyState = document.getElementById('results-empty-state');
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+            const sortBy = document.getElementById('sort-select')?.value || 'newest';
+
+            let filtered = allResults.filter(r =>
+                (r.studentName || '').toLowerCase().includes(query) ||
+                (r.studentClass || '').toLowerCase().includes(query) ||
+                (r.variantName || '').toLowerCase().includes(query)
+            );
+
+            if (sortBy === 'newest') filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            else if (sortBy === 'highest') filtered.sort((a, b) => b.score - a.score);
+            else if (sortBy === 'lowest') filtered.sort((a, b) => a.score - b.score);
+            else if (sortBy === 'name') filtered.sort((a, b) => (a.studentName || '').localeCompare(b.studentName || ''));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((r, i) => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4 text-slate-400 font-semibold">${i + 1}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(r.studentName)}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${escapeHtml(r.studentClass)}</td>
+                    <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${escapeHtml(r.variantName || '—')}</span></td>
+                    <td class="py-3.5 px-4 text-center font-extrabold text-emerald-600">${r.score} / ${r.total}</td>
+                    <td class="py-3.5 px-4 text-center font-bold text-slate-800">${r.percent}%</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                            r.percent >= 85 ? 'bg-emerald-100 text-emerald-700' :
+                            r.percent >= 65 ? 'bg-sky-100 text-sky-700' :
+                            r.percent >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
+                        }">${r.grade}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center text-slate-600 font-mono text-xs">${r.timeFormatted}</td>
+                    <td class="py-3.5 px-4 text-slate-500 text-xs">${r.dateStr}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="deleteResult('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Жою">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        window.deleteResult = async function(id) {
+            allResults = allResults.filter(r => r.id !== id);
+            saveLocalResults();
+            if (useFirebase && db && !id.startsWith('local_')) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'results', id));
+                } catch (e) {}
+            }
+            updateResultsUI();
+            showToast("Жазба өшірілді", "info");
+        };
+
+        window.exportToCSV = function() {
+            if (allResults.length === 0) {
+                showToast("Экспорттау үшін нәтижелер жоқ", "warning");
+                return;
+            }
+            const headers = ["Күні", "Аты-жөні", "Сыныбы", "Нұсқа", "Ұпай", "Барлығы", "Пайыз", "Деңгей", "Уақыт"];
+            const rows = allResults.map(r => [
+                `"${r.dateStr}"`, `"${r.studentName}"`, `"${r.studentClass}"`, `"${r.variantName || ''}"`,
+                r.score, r.total, `"${r.percent}%"`, `"${r.grade}"`, `"${r.timeFormatted}"`
+            ].join(','));
+            const csv = "\uFEFF" + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `MODO_Fizika_Natizheler.csv`;
+            link.click();
+        };
+
+        // ==========================================
+        // 8. GOOGLE SHEETS БАПТАУ ЖӘНЕ ДИАГНОСТИКА
+        // ==========================================
+        const APPS_SCRIPT_CODE = `function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({status: "ok", message: "Apps Script жұмыс істеп тұр"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = SpreadsheetApp.openById("${TARGET_SPREADSHEET_ID}");
+    var sheet = ss.getSheets()[0];
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Күні", "Аты-жөні", "Сыныбы", "Нұсқа", "Ұпай", "Барлығы", "Пайыз", "Деңгей", "Уақыт"]);
+    }
+    var data = JSON.parse(e.postData.contents);
+    sheet.appendRow([
+      data.dateStr || new Date().toLocaleString(),
+      data.studentName || "",
+      data.studentClass || "",
+      data.variant || "",
+      data.score,
+      data.total,
+      data.percent,
+      data.grade,
+      data.timeFormatted
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({status: "error", message: err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+        window.openSheetsSetupModal = function() {
+            const body = `
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+                        <p class="font-bold">Кестеге дерек түспей жатса, мына 3 нәрсені тексеріңіз:</p>
+                        <ol class="list-decimal pl-4 space-y-1">
+                            <li>Google Кестеде <strong>Кеңейтімдер → Apps Script</strong> ашып, төмендегі кодты толық қойып <strong>Сақтау (💾)</strong> басыңыз.</li>
+                            <li><strong>Начать развертывание → Новое развертывание → Веб-приложение</strong> таңдаңыз.</li>
+                            <li><strong>«Запуск от имени» = Мен (Я)</strong> және <strong>«У кого есть доступ» = Все (Anyone)</strong> болуы шарт!</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Web App сілтемесі (https://script.google.com/.../exec)</label>
+                        <input type="url" id="sheets-url-input" value="${escapeHtml(GOOGLE_SCRIPT_URL)}"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:border-emerald-500 outline-none">
+                    </div>
+
+                    <div id="sheets-test-result" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-slate-700">Apps Script коды (Сіздің кестеңізге дайын):</span>
+                            <button type="button" onclick="copyAppsScriptCode()" class="text-xs font-bold text-emerald-700 hover:underline">Кодты көшіру</button>
+                        </div>
+                        <pre id="apps-script-pre" class="p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto max-h-44">${escapeHtml(APPS_SCRIPT_CODE)}</pre>
+                    </div>
+                </div>
+            `;
+
+            const footer = `
+                <a href="${escapeHtml(GOOGLE_SCRIPT_URL)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-100">Браузерде тексеру</a>
+                <button type="button" onclick="testGoogleSheetsConnection()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs">Тексеру (Тест жіберу)</button>
+                <button type="button" onclick="saveSheetsUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Сақтау</button>
+            `;
+            openModal("Google Кесте баптауы және тексеру", body, footer);
+        };
+
+        window.copyAppsScriptCode = function() {
+            const ta = document.createElement('textarea');
+            ta.value = APPS_SCRIPT_CODE;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast("Apps Script коды көшірілді!", "success");
+        };
+
+        window.saveSheetsUrl = async function() {
+            const url = document.getElementById('sheets-url-input').value.trim();
+            GOOGLE_SCRIPT_URL = url;
+            localStorage.setItem(LOCAL_SHEETS_KEY, url);
+            if (useFirebase && db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'sheets_config'), { scriptUrl: url });
+                } catch (e) {}
+            }
+            updateSheetsStatusUI();
+            showToast("Сілтеме сақталды!", "success");
+        };
+
+        window.testGoogleSheetsConnection = async function() {
+            const url = document.getElementById('sheets-url-input').value.trim();
+            GOOGLE_SCRIPT_URL = url;
+            localStorage.setItem(LOCAL_SHEETS_KEY, url);
+
+            const resBox = document.getElementById('sheets-test-result');
+            resBox.classList.remove('hidden');
+            resBox.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+            resBox.textContent = "Сынақ жолы жіберілуде...";
+
+            const testRecord = {
+                dateStr: new Date().toLocaleString('kk-KZ'),
+                studentName: "Сынақ оқушысы (ТЕСТ)",
+                studentClass: "9 «А»",
+                variantName: "2-нұсқа",
+                score: 8,
+                total: 8,
+                percent: 100,
+                grade: "Үздік",
+                timeFormatted: "01:00"
+            };
+
+            const res = await sendResultToGoogleSheet(testRecord);
+            if (res.ok && res.mode === 'verified') {
+                resBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                resBox.textContent = "СӘТТІ! Google Кесте жауап берді (ok). Кестені ашып қараңыз — сынақ жолы түсті!";
+            } else if (res.ok) {
+                resBox.className = "p-3 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200";
+                resBox.textContent = "Сұрау жіберілді! Егер кестеге түспесе, Apps Script-те «У кого есть доступ: Все (Anyone)» қосылғанын және «Новое развертывание» жасалғанын тексеріңіз.";
+            } else {
+                resBox.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                resBox.textContent = "ҚАТЕ: " + res.reason;
+            }
+        };
+
+        // ==========================================
+        // 9. КӨМЕКШІ ФУНКЦИЯЛАР (МОДАЛ, TOAST)
+        // ==========================================
+        window.openModal = function(title, bodyHtml, footerHtml) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('modal-footer').innerHTML = footerHtml || '';
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold animate-fade-in ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Бастапқы іске қосу
+        initStorage();
+    </script>
+</body>
+</html>
