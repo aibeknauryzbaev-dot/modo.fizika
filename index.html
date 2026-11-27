@@ -221,8 +221,13 @@
                     <p id="result-student-info" class="text-slate-500 text-sm sm:text-base mb-4"></p>
 
                     <!-- Google Sheets жіберу статусы -->
-                    <div id="result-sheet-status" class="max-w-md mx-auto mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">
+                    <div id="result-sheet-status" class="max-w-md mx-auto mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">
                         Google Кестеге жіберілуде...
+                    </div>
+                    <div id="result-sheet-retry-wrap" class="hidden max-w-md mx-auto mb-6">
+                        <button type="button" onclick="retrySendToGoogleSheet()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all">
+                            Google Кестеге қайта жіберу
+                        </button>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-8">
@@ -433,7 +438,7 @@
         const OLD_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8do7hjmEOMKOMKWShpXmp_FmfFe_u6GsBZivyLbkgSA_xIf6WupE8mkktp3zYj6JDeg/exec";
 
         const urlParams = new URLSearchParams(window.location.search);
-        const LOCAL_SHEETS_KEY = "modo_physics_sheets_url_v3";
+        const LOCAL_SHEETS_KEY = "modo_physics_sheets_url_v4";
         const LOCAL_RESULTS_KEY = "modo_physics_results_v2";
 
         let savedSheetUrl = localStorage.getItem(LOCAL_SHEETS_KEY);
@@ -442,7 +447,7 @@
             savedSheetUrl = null;
         }
         let GOOGLE_SCRIPT_URL = urlParams.get('sheet') || savedSheetUrl || DEFAULT_GOOGLE_SCRIPT_URL;
-
+        let lastFinishedRecord = null;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'modo-physics-4variants';
 
         // ==========================================
@@ -1023,11 +1028,15 @@
         }
 
         async function loadSheetsConfig() {
-            if (!db || !currentUser) return;
+            // Егер мұғалім жаңа сілтемені осы браузерде өзі сақтамаса, кодтағы DEFAULT_GOOGLE_SCRIPT_URL басымдыққа ие болады
+            if (!db || !currentUser || savedSheetUrl || urlParams.get('sheet')) {
+                updateSheetsStatusUI();
+                return;
+            }
             try {
                 const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'sheets_config');
                 const snap = await getDoc(cfgRef);
-                if (snap.exists() && snap.data().scriptUrl && snap.data().scriptUrl !== OLD_GOOGLE_SCRIPT_URL) {
+                if (snap.exists() && snap.data().scriptUrl && snap.data().scriptUrl === DEFAULT_GOOGLE_SCRIPT_URL) {
                     GOOGLE_SCRIPT_URL = snap.data().scriptUrl;
                 }
             } catch (err) {
@@ -1055,33 +1064,39 @@
                 grade: record.grade,
                 timeFormatted: record.timeFormatted
             };
+            const bodyStr = JSON.stringify(payload);
 
-            // 1-қадам: Толық жауапты тексеру арқылы POST жіберу (text/plain — CORS preflight жоқ)
+            // 1-қадам: 7 секундтық тайм-аутпен тексерілетін POST жіберу
             try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 7000);
                 const res = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     redirect: 'follow',
+                    keepalive: true,
+                    signal: controller.signal,
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
+                    body: bodyStr
                 });
+                clearTimeout(timeoutId);
                 const text = await res.text();
                 if (res.ok && text.includes('ok')) {
                     return { ok: true, mode: 'verified', detail: text };
                 }
-                // Егер Google Login беті қайтса — "Все" (Anyone) рұқсаты ашылмаған
                 if (text.includes('accounts.google.com') || text.includes('Sign in')) {
                     return { ok: false, reason: "Apps Script рұқсаты «Все» (Anyone) деп қойылмаған!" };
                 }
                 return { ok: true, mode: 'response', detail: text.slice(0, 120) };
             } catch (corsErr) {
-                // 2-қадам: Егер браузер CORS шектесе, no-cors режимімен жіберу
+                // 2-қадам: Мобильді браузер CORS немесе редиректті шектесе, no-cors + keepalive арқылы жіберу
                 try {
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         mode: 'no-cors',
                         redirect: 'follow',
+                        keepalive: true,
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
+                        body: bodyStr
                     });
                     return { ok: true, mode: 'no-cors', detail: "Сұрау жіберілді (no-cors)" };
                 } catch (err2) {
@@ -1090,44 +1105,79 @@
             }
         }
 
+        async function submitRecordToSheetWithUI(record) {
+            const statusEl = document.getElementById('result-sheet-status');
+            const retryWrap = document.getElementById('result-sheet-retry-wrap');
+            if (retryWrap) retryWrap.classList.add('hidden');
+
+            statusEl.className = "max-w-md mx-auto mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+            statusEl.textContent = "Нәтиже Google Кестеге жіберілуде...";
+
+            let sendRes = await sendResultToGoogleSheet(record);
+            // Егер бірінші талпыныс сәтсіз болса, 1.5 секундтан соң автоматты түрде қайта жіберу
+            if (!sendRes.ok) {
+                await new Promise(r => setTimeout(r, 1500));
+                sendRes = await sendResultToGoogleSheet(record);
+            }
+
+            if (sendRes.ok) {
+                statusEl.className = "max-w-md mx-auto mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                statusEl.textContent = "Нәтиже Google Кестеге сәтті жіберілді ✓";
+                showToast("Нәтиже Google Кестеге сақталды!", "success");
+            } else {
+                statusEl.className = "max-w-md mx-auto mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                statusEl.textContent = `Google Кестеге жіберілмеді: ${sendRes.reason}`;
+                if (retryWrap) retryWrap.classList.remove('hidden');
+                showToast("Google Кестеге жіберу қатесі! Қайта жіберіп көріңіз.", "error");
+            }
+        }
+
+        window.retrySendToGoogleSheet = function() {
+            if (lastFinishedRecord) {
+                submitRecordToSheetWithUI(lastFinishedRecord);
+            }
+        };
+
         function updateSheetsStatusUI() {
             const badge = document.getElementById('sheets-status-badge');
             if (!badge) return;
-            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')) {
-                badge.textContent = "Қосылған ✓";
+            const isConnected = GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/');
+            if (isConnected) {
                 badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                badge.textContent = "Қосылған ✓";
             } else {
-                badge.textContent = "Бапталмаған";
                 badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+                badge.textContent = "Қосылмаған";
             }
         }
 
         // ==========================================
-        // 6. ТЕСТ ЛОГИКАСЫ (КЕЗДЕЙСОҚ 4 НҰСҚА)
+        // 6. ТЕСТ ЛОГИКАСЫ, ТАЙМЕР ЖӘНЕ НАВИГАЦИЯ
         // ==========================================
         window.startQuiz = function(e) {
             e.preventDefault();
-            const nameInput = document.getElementById('student-name').value.trim();
-            const classInput = document.getElementById('student-class').value.trim();
-            if (!nameInput || !classInput) return;
+            const nameInput = document.getElementById('student-name');
+            const classInput = document.getElementById('student-class');
+            const name = nameInput.value.trim();
+            const className = classInput.value.trim();
+            if (!name || !className) {
+                showToast("Аты-жөніңіз бен сыныбыңызды енгізіңіз", "warning");
+                return;
+            }
 
-            currentStudent = { name: nameInput, className: classInput };
-
-            // 4 нұсқаның біреуін кездейсоқ таңдау
-            const randomIndex = Math.floor(Math.random() * QUIZ_VARIANTS.length);
-            activeVariant = QUIZ_VARIANTS[randomIndex];
-
+            currentStudent = { name, className };
+            const randomIdx = Math.floor(Math.random() * QUIZ_VARIANTS.length);
+            activeVariant = QUIZ_VARIANTS[randomIdx];
             currentQuestionIdx = 0;
             userAnswers = new Array(activeVariant.questions.length).fill(null);
             isQuizFinished = false;
             secondsRemaining = TIME_LIMIT_SECONDS;
             quizStartTimestamp = Date.now();
 
-            // UI жаңарту
-            document.getElementById('quiz-avatar').textContent = nameInput.charAt(0).toUpperCase();
-            document.getElementById('quiz-student-display').textContent = nameInput;
-            document.getElementById('quiz-class-display').textContent = classInput;
+            document.getElementById('quiz-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('quiz-student-display').textContent = name;
             document.getElementById('quiz-variant-badge').textContent = activeVariant.name;
+            document.getElementById('quiz-class-display').textContent = className;
             document.getElementById('total-questions-count').textContent = activeVariant.questions.length;
 
             document.getElementById('view-start').classList.add('hidden');
@@ -1136,7 +1186,6 @@
 
             renderQuestion();
             startTimer();
-            showToast(`Сізге ${activeVariant.name} түсті! Сәттілік!`, 'info');
         };
 
         function startTimer() {
@@ -1148,90 +1197,105 @@
                 if (secondsRemaining <= 0) {
                     clearInterval(timerInterval);
                     showToast("Уақыт аяқталды! Тест автоматты түрде тапсырылды.", "warning");
-                    finishQuiz();
+                    window.finishQuiz();
                 }
             }, 1000);
         }
 
         function updateTimerDisplay() {
-            const mins = Math.floor(Math.max(0, secondsRemaining) / 60);
-            const secs = Math.max(0, secondsRemaining) % 60;
-            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            document.getElementById('quiz-timer').textContent = formatted;
+            const safeSec = Math.max(0, secondsRemaining);
+            const mins = Math.floor(safeSec / 60);
+            const secs = safeSec % 60;
+            const timerEl = document.getElementById('quiz-timer');
+            const boxEl = document.getElementById('quiz-timer-box');
+            const iconEl = document.getElementById('quiz-timer-icon');
 
-            const box = document.getElementById('quiz-timer-box');
-            const icon = document.getElementById('quiz-timer-icon');
-            if (secondsRemaining <= 300) {
-                box.className = "flex items-center gap-1.5 bg-rose-100 px-3 py-1.5 rounded-xl text-sm font-bold text-rose-700 animate-pulse transition-colors";
-                icon.setAttribute('class', 'w-4 h-4 text-rose-600');
-            } else {
-                box.className = "flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-bold text-slate-700 transition-colors";
-                icon.setAttribute('class', 'w-4 h-4 text-emerald-600');
+            if (timerEl) {
+                timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            if (boxEl && iconEl) {
+                if (safeSec <= 300) {
+                    boxEl.className = "flex items-center gap-1.5 bg-rose-100 px-3 py-1.5 rounded-xl text-sm font-bold text-rose-700 transition-colors animate-pulse";
+                    iconEl.setAttribute('class', 'w-4 h-4 text-rose-600');
+                } else {
+                    boxEl.className = "flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-bold text-slate-700 transition-colors";
+                    iconEl.setAttribute('class', 'w-4 h-4 text-emerald-600');
+                }
             }
         }
 
         function renderQuestion() {
-            const q = activeVariant.questions[currentQuestionIdx];
             const total = activeVariant.questions.length;
+            const q = activeVariant.questions[currentQuestionIdx];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
 
-            document.getElementById('question-badge').textContent = `${activeVariant.name} • ${currentQuestionIdx + 1}-сұрақ`;
-            document.getElementById('question-text').textContent = q.text;
+            document.getElementById('question-badge').textContent = `${currentQuestionIdx + 1}-сұрақ / ${total}`;
 
-            const ctxEl = document.getElementById('question-context');
+            const contextEl = document.getElementById('question-context');
             if (q.context) {
-                ctxEl.innerHTML = q.context;
-                ctxEl.classList.remove('hidden');
+                contextEl.innerHTML = q.context;
+                contextEl.classList.remove('hidden');
             } else {
-                ctxEl.classList.add('hidden');
+                contextEl.innerHTML = '';
+                contextEl.classList.add('hidden');
             }
+
+            document.getElementById('question-text').textContent = q.text;
 
             const mediaEl = document.getElementById('question-media');
             if (q.media) {
                 mediaEl.innerHTML = q.media;
                 mediaEl.classList.remove('hidden');
             } else {
+                mediaEl.innerHTML = '';
                 mediaEl.classList.add('hidden');
             }
 
-            const letters = ['A', 'B', 'C', 'D', 'E'];
-            const optionsContainer = document.getElementById('options-container');
-            optionsContainer.innerHTML = q.options.map((opt, idx) => {
-                const selected = userAnswers[currentQuestionIdx] === idx;
+            const optionsEl = document.getElementById('options-container');
+            const selected = userAnswers[currentQuestionIdx];
+            optionsEl.innerHTML = q.options.map((opt, idx) => {
+                const isSelected = selected === idx;
                 return `
                     <button type="button" onclick="selectOption(${idx})"
                         class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${
-                            selected
-                                ? 'border-emerald-500 bg-emerald-50/70 shadow-sm'
-                                : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'
+                            isSelected
+                                ? 'border-emerald-500 bg-emerald-50/70 text-emerald-900 shadow-sm'
+                                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
                         }">
-                        <span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center font-bold text-sm ${
-                            selected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+                            isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
                         }">${letters[idx]}</span>
-                        <span class="text-sm sm:text-base font-medium text-slate-800">${opt}</span>
+                        <span class="text-sm sm:text-base font-medium leading-snug">${escapeHtml(opt)}</span>
                     </button>
                 `;
             }).join('');
 
-            // Навигация батырмалары
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answered-count').textContent = answeredCount;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / total) * 100}%`;
+
             document.getElementById('btn-prev').disabled = currentQuestionIdx === 0;
             const isLast = currentQuestionIdx === total - 1;
             document.getElementById('btn-next').classList.toggle('hidden', isLast);
             document.getElementById('btn-finish').classList.toggle('hidden', !isLast);
 
-            // Прогресс
-            const answered = userAnswers.filter(a => a !== null).length;
-            document.getElementById('answered-count').textContent = answered;
-            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / total) * 100}%`;
+            renderQuestionNav();
+        }
 
-            // Сұрақтар торы
-            const navGrid = document.getElementById('question-nav-grid');
-            navGrid.innerHTML = activeVariant.questions.map((_, idx) => {
-                const isCurr = idx === currentQuestionIdx;
-                const isAns = userAnswers[idx] !== null;
+        function renderQuestionNav() {
+            const grid = document.getElementById('question-nav-grid');
+            grid.innerHTML = activeVariant.questions.map((_, idx) => {
+                const isCurrent = idx === currentQuestionIdx;
+                const isAnswered = userAnswers[idx] !== null;
                 let cls = "bg-slate-100 text-slate-600 hover:bg-slate-200";
-                if (isCurr) cls = "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-2";
-                else if (isAns) cls = "bg-emerald-100 text-emerald-800 border border-emerald-300";
-                return `<button type="button" onclick="goToQuestion(${idx})" class="h-10 rounded-xl font-bold text-sm transition-all ${cls}">${idx + 1}</button>`;
+                if (isCurrent) cls = "bg-slate-900 text-white ring-2 ring-slate-900/20";
+                else if (isAnswered) cls = "bg-emerald-100 text-emerald-800 border border-emerald-300";
+                return `
+                    <button type="button" onclick="goToQuestion(${idx})"
+                        class="h-10 rounded-xl font-bold text-sm transition-all ${cls}">
+                        ${idx + 1}
+                    </button>
+                `;
             }).join('');
         }
 
@@ -1251,6 +1315,96 @@
             if (currentQuestionIdx < activeVariant.questions.length - 1) {
                 currentQuestionIdx++;
                 renderQuestion();
+            }
+        };
+
+        window.goToQuestion = function(idx) {
+            currentQuestionIdx = idx;
+            renderQuestion();
+        };
+
+        window.confirmFinishQuiz = function() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            const msg = unanswered > 0
+                ? `<p class="text-slate-700">Сіз <strong>${unanswered} сұраққа</strong> жауап бермедіңіз. Сонда да тестті аяқтап, тапсырғыңыз келе ме?</p>`
+                : `<p class="text-slate-700">Барлық сұрақтарға жауап берілді. Тестті аяқтап, нәтижені жібереміз бе?</p>`;
+
+            openModal("Тестті аяқтау", msg, `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100">Қайту</button>
+                <button onclick="closeModal(); finishQuiz()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Иә, тапсыру</button>
+            `);
+        };
+
+        window.finishQuiz = async function() {
+            if (isQuizFinished) return;
+            isQuizFinished = true;
+            if (timerInterval) clearInterval(timerInterval);
+
+            const total = activeVariant.questions.length;
+            let score = 0;
+            activeVariant.questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) score++;
+            });
+
+            const percent = Math.round((score / total) * 100);
+            let grade = "Төмен";
+            if (percent >= 85) grade = "Үздік";
+            else if (percent >= 65) grade = "Жақсы";
+            else if (percent >= 50) grade = "Орташа";
+
+            const elapsedSec = Math.max(1, Math.round((Date.now() - quizStartTimestamp) / 1000));
+            const eMin = Math.floor(elapsedSec / 60);
+            const eSec = elapsedSec % 60;
+            const timeFormatted = `${String(eMin).padStart(2, '0')}:${String(eSec).padStart(2, '0')}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleString('kk-KZ', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const record = {
+                id: 'local_' + Date.now(),
+                studentName: currentStudent.name,
+                studentClass: currentStudent.className,
+                variantId: activeVariant.id,
+                variantName: activeVariant.name,
+                score,
+                total,
+                percent,
+                grade,
+                timeFormatted,
+                dateStr,
+                timestamp: Date.now(),
+                answers: [...userAnswers]
+            };
+
+            // 1. Жергілікті сақтау және нәтиже экранын бірден ашу
+            lastFinishedRecord = record;
+            allResults.unshift(record);
+            saveLocalResults();
+            updateResultsUI();
+
+            // 2. Нәтиже экранын көрсету
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+
+            document.getElementById('result-student-info').textContent = `${record.studentName} • ${record.studentClass} • ${record.variantName}`;
+            document.getElementById('res-score').textContent = `${score} / ${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+            document.getElementById('res-time').textContent = timeFormatted;
+            document.getElementById('res-grade').textContent = grade;
+
+            renderReviewList();
+
+            // 3. Google Кестеге бірден жіберу (Firebase-ті күтпей)
+            submitRecordToSheetWithUI(record);
+
+            // 4. Firebase-ке фондық режимде сақтау
+            if (useFirebase && db && currentUser) {
+                addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'results'), record).catch((err) => {
+                    console.warn("Firestore сақтау қатесі:", err);
+                });
             }
         };
 
